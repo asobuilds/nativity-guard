@@ -270,3 +270,48 @@ func haversineKm(lat1, lon1, lat2, lon2 float64) float64 {
 	c := 2 * math.Atan2(math.Sqrt(a), math.Sqrt(1-a))
 	return earthRadiusKm * c
 }
+
+
+// PublicCommunityAlertDTO deliberately excludes author, unit, and account
+// identifiers. Only advisories explicitly confirmed by an authorised unit
+// head or super administrator are published to anonymous visitors.
+type PublicCommunityAlertDTO struct {
+	ID          uuid.UUID  `json:"id"`
+	Title       string     `json:"title"`
+	Description string     `json:"description"`
+	Severity    string     `json:"severity"`
+	Location    string     `json:"location"`
+	CreatedAt   time.Time  `json:"createdAt"`
+	ExpiresAt   *time.Time `json:"expiresAt,omitempty"`
+}
+
+// GetPublicCommunityAlerts returns only active, confirmed, unexpired alerts.
+// This endpoint is intentionally anonymous and safe for the public landing page.
+func GetPublicCommunityAlerts(c *gin.Context) {
+	now := time.Now()
+	var alerts []models.CommunityAlert
+	if err := config.DB.
+		Where("status = ? AND confirmed_at IS NOT NULL", "active").
+		Where("expires_at IS NULL OR expires_at > ?", now).
+		Order("confirmed_at DESC").
+		Limit(50).
+		Find(&alerts).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch public advisories"})
+		return
+	}
+
+	publicAlerts := make([]PublicCommunityAlertDTO, 0, len(alerts))
+	for _, alert := range alerts {
+		publicAlerts = append(publicAlerts, PublicCommunityAlertDTO{
+			ID:          alert.ID,
+			Title:       alert.Title,
+			Description: alert.Content,
+			Severity:    alert.Severity,
+			Location:    alert.Location,
+			CreatedAt:   alert.CreatedAt,
+			ExpiresAt:   alert.ExpiresAt,
+		})
+	}
+
+	c.JSON(http.StatusOK, gin.H{"alerts": publicAlerts})
+}
