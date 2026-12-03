@@ -10,6 +10,7 @@ export type LandingPanel =
   | 'units'
   | 'sos-simulator'
   | 'community-alerts'
+  | 'news'
   | 'ai-safety'
   | 'governance'
   | 'transparency'
@@ -20,6 +21,7 @@ export const LANDING_FEATURES: { panel: LandingPanel; title: string; description
   { panel: 'units', title: 'Security Units', description: 'Discover community patrol units and their public details.' },
   { panel: 'sos-simulator', title: 'Emergency SOS Guidance', description: 'Understand emergency support and the SOS demonstration.' },
   { panel: 'community-alerts', title: 'Community Alerts', description: 'Read notices and community safety information.' },
+  { panel: 'news', title: 'Public News', description: 'Browse recent headlines from Nigerian publishers.' },
   { panel: 'ai-safety', title: 'AI Safety Advisor', description: 'Explore educational safety guidance and its limitations.' },
   { panel: 'governance', title: 'Governance', description: 'Learn how cases and community units are overseen.' },
   { panel: 'transparency', title: 'Financial Transparency', description: 'Explore funding transparency and supporter records.' },
@@ -143,6 +145,7 @@ export function LandingNavbar({ onOpen, onReport, appearance, onAppearanceChange
       <button type="button" onClick={() => open('map')}>Safety Map</button>
       <button type="button" onClick={report}>Report</button>
       <button type="button" onClick={() => open('track')}>Track Case</button>
+      <button type="button" onClick={() => open('news')}>Public News</button>
       <Link to="/explore" onClick={() => setMobileOpen(false)}>Explore Features</Link>
       <Link to="/about" onClick={() => setMobileOpen(false)}>About</Link>
     </>
