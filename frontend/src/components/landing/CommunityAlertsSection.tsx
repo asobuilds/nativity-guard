@@ -11,24 +11,22 @@ import {
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { relativeTime } from '@/lib/format'
-import type { CommunityAlert } from '@/types/community'
+import { usePublicCommunityAlerts } from '@/hooks/usePublicCommunityAlerts'
 import type { ActionContext } from './types'
 
 export interface CommunityAlertsSectionProps {
   onActionTrigger: (action: ActionContext) => void
 }
 
-// No public alerts endpoint is wired into this feature yet.
-// Do not publish fictional warnings as live community safety notices.
-const PUBLIC_ALERTS: CommunityAlert[] = []
-
 export function CommunityAlertsSection({ onActionTrigger }: CommunityAlertsSectionProps) {
   const [severityFilter, setSeverityFilter] = useState<'all' | 'urgent' | 'caution' | 'info'>('all')
+  const publicAlertsQuery = usePublicCommunityAlerts()
+  const publicAlerts = publicAlertsQuery.data ?? []
 
   const alerts = useMemo(() => {
-    if (severityFilter === 'all') return PUBLIC_ALERTS
-    return PUBLIC_ALERTS.filter((a) => a.severity === severityFilter)
-  }, [severityFilter])
+    if (severityFilter === 'all') return publicAlerts
+    return publicAlerts.filter((a) => a.severity === severityFilter)
+  }, [publicAlerts, severityFilter])
 
   function handleSubscribe() {
     onActionTrigger({
@@ -100,7 +98,7 @@ export function CommunityAlertsSection({ onActionTrigger }: CommunityAlertsSecti
               : 'bg-surface-hi text-ink-muted hover:text-ink'
           }`}
         >
-          All Notices ({PUBLIC_ALERTS.length})
+          All Notices ({publicAlerts.length})
         </button>
 
         <button
@@ -143,10 +141,16 @@ export function CommunityAlertsSection({ onActionTrigger }: CommunityAlertsSecti
         </button>
       </div>
 
-      {PUBLIC_ALERTS.length === 0 ? (
+      {publicAlertsQuery.isLoading ? (
+        <p role="status" className="mt-6 rounded-panel border border-border p-5 text-sm text-ink-muted">Loading verified public advisories...</p>
+      ) : publicAlertsQuery.isError ? (
+        <div role="alert" className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-panel border border-warn/30 p-5 text-sm text-ink-muted">
+          <span>Verified advisories could not be loaded. Please try again.</span>
+          <Button variant="secondary" size="sm" onClick={() => void publicAlertsQuery.refetch()}>Retry</Button>
+        </div>
+      ) : publicAlerts.length === 0 ? (
         <p role="status" className="mt-6 rounded-panel border border-border p-5 text-sm text-ink-muted">
-          There are no verified public advisories available in this panel.
-          Demonstration notices are intentionally not shown as real alerts.
+          There are no confirmed, active public advisories at the moment. Unverified reports are not displayed here.
         </p>
       ) : null}
 

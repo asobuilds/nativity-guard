@@ -6,6 +6,7 @@ import { CommunityAlertsSection } from './CommunityAlertsSection'
 import { AiSafetySandboxSection } from './AiSafetySandboxSection'
 import { GovernanceSection } from './GovernanceSection'
 import { FinancialTransparencySection } from './FinancialTransparencySection'
+import { PublicNewsSection } from './PublicNewsSection'
 import type { ActionContext } from './types'
 import type { LandingPanel } from './LandingNavbar'
 
@@ -22,6 +23,7 @@ export function LandingToolContent({ panel, onActionTrigger }: LandingToolConten
     case 'units': return <UnitsDirectorySection onActionTrigger={onActionTrigger} />
     case 'sos-simulator': return <SosSimulatorSection onActionTrigger={onActionTrigger} />
     case 'community-alerts': return <CommunityAlertsSection onActionTrigger={onActionTrigger} />
+    case 'news': return <PublicNewsSection />
     case 'ai-safety': return <AiSafetySandboxSection onActionTrigger={onActionTrigger} />
     case 'governance': return <GovernanceSection onActionTrigger={onActionTrigger} />
     case 'transparency': return <FinancialTransparencySection onActionTrigger={onActionTrigger} />

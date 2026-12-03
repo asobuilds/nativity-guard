@@ -93,11 +93,19 @@ export function UnitsDirectorySection({ onActionTrigger }: UnitsDirectorySection
     }
   }
 
-  function handleCopy(text: string, key: string) {
-    void navigator.clipboard.writeText(text)
-    setCopiedKey(key)
-    notify('Account number copied to clipboard', 'success')
-    setTimeout(() => setCopiedKey(null), 2500)
+  async function handleCopy(text: string, key: string) {
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('Clipboard access is unavailable in this browser.')
+      }
+      await navigator.clipboard.writeText(text)
+      setCopiedKey(key)
+      notify('Account number copied to clipboard', 'success')
+      window.setTimeout(() => setCopiedKey((current) => current === key ? null : current), 2500)
+    } catch {
+      setCopiedKey(null)
+      notify('Could not copy the account number. Please select and copy it manually.', 'error')
+    }
   }
 
   function handleEnlist(unit: SecurityUnit) {

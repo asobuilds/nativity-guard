@@ -16,6 +16,7 @@ func SetupRoutes(router *gin.Engine) {
 		api.GET("/terms/:role", handlers.GetTermsForRole)
 		api.GET("/terms/my-acceptance", middleware.AuthMiddleware(), handlers.GetMyAcceptances)
 		api.GET("/public/cases", middleware.RateLimitGeneral(), handlers.GetPublicCases)
+		api.GET("/public/alerts", middleware.RateLimitGeneral(), handlers.GetPublicCommunityAlerts)
 		api.GET("/public/units", middleware.RateLimitGeneral(), handlers.GetPublicUnits)
 		api.GET("/public/units/:id/bank-accounts", middleware.RateLimitGeneral(), handlers.GetPublicBankAccounts)
 		api.GET("/public/units/:id/summary", middleware.RateLimitGeneral(), handlers.GetUnitPublicSummary)
