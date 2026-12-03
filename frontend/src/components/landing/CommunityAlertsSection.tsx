@@ -12,7 +12,6 @@ import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { relativeTime } from '@/lib/format'
 import { usePublicCommunityAlerts } from '@/hooks/usePublicCommunityAlerts'
-import type { CommunityAlert } from '@/types/community'
 import type { ActionContext } from './types'
 
 export interface CommunityAlertsSectionProps {
