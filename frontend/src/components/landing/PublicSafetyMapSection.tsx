@@ -26,10 +26,15 @@ import { formatCoord } from '@/lib/format'
 import type { Case, SecurityUnit } from '@/types/api'
 import type { ActionContext } from './types'
 
-function hasUsableCoordinates(latitude: number | null | undefined, longitude: number | null | undefined): boolean {
-  return typeof latitude === 'number' && Number.isFinite(latitude) && latitude >= -90 && latitude <= 90 &&
-    typeof longitude === 'number' && Number.isFinite(longitude) && longitude >= -180 && longitude <= 180 &&
-    (latitude !== 0 || longitude !== 0)
+function getUsableCoordinates(latitude: number | null | undefined, longitude: number | null | undefined): LatLngTuple | null {
+  if (
+    typeof latitude !== 'number' || !Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
+    typeof longitude !== 'number' || !Number.isFinite(longitude) || longitude < -180 || longitude > 180 ||
+    (latitude === 0 && longitude === 0)
+  ) {
+    return null
+  }
+  return [latitude, longitude]
 }
 
 export interface PublicSafetyMapSectionProps {
@@ -115,15 +120,20 @@ export function PublicSafetyMapSection({ onActionTrigger }: PublicSafetyMapSecti
 
   // Center coordinate determination
   const mapCenter: LatLngTuple = useMemo(() => {
-    if (selectedUnit && hasUsableCoordinates(selectedUnit.latitude, selectedUnit.longitude)) {
-      return [selectedUnit.latitude, selectedUnit.longitude]
-    }
-    if (hasUsableCoordinates(userLat, userLng)) {
-      return [userLat, userLng]
-    }
-    if (filteredUnits.length > 0 && hasUsableCoordinates(filteredUnits[0].latitude, filteredUnits[0].longitude)) {
-      return [filteredUnits[0].latitude, filteredUnits[0].longitude]
-    }
+    const selectedUnitCoordinates = selectedUnit
+      ? getUsableCoordinates(selectedUnit.latitude, selectedUnit.longitude)
+      : null
+    if (selectedUnitCoordinates) return selectedUnitCoordinates
+
+    const userCoordinates = getUsableCoordinates(userLat, userLng)
+    if (userCoordinates) return userCoordinates
+
+    const firstUnit = filteredUnits[0]
+    const firstUnitCoordinates = firstUnit
+      ? getUsableCoordinates(firstUnit.latitude, firstUnit.longitude)
+      : null
+    if (firstUnitCoordinates) return firstUnitCoordinates
+
     return [9.082, 8.6753] // Nigeria geographical center
   }, [selectedUnit, userLat, userLng, filteredUnits])
 
