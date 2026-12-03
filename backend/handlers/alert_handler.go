@@ -291,7 +291,7 @@ func GetPublicCommunityAlerts(c *gin.Context) {
 	now := time.Now()
 	var alerts []models.CommunityAlert
 	if err := config.DB.
-		Where("status = ? AND confirmed_at IS NOT NULL", "active").
+		Where("status = ? AND confirmed_at IS NOT NULL AND confirmed_by IS NOT NULL", "active").
 		Where("expires_at IS NULL OR expires_at > ?", now).
 		Order("confirmed_at DESC").
 		Limit(50).
