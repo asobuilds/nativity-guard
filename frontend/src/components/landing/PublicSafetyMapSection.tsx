@@ -26,6 +26,12 @@ import { formatCoord } from '@/lib/format'
 import type { Case, SecurityUnit } from '@/types/api'
 import type { ActionContext } from './types'
 
+function hasUsableCoordinates(latitude: number | null | undefined, longitude: number | null | undefined): boolean {
+  return typeof latitude === 'number' && Number.isFinite(latitude) && latitude >= -90 && latitude <= 90 &&
+    typeof longitude === 'number' && Number.isFinite(longitude) && longitude >= -180 && longitude <= 180 &&
+    (latitude !== 0 || longitude !== 0)
+}
+
 export interface PublicSafetyMapSectionProps {
   onActionTrigger: (action: ActionContext) => void
 }
@@ -109,13 +115,13 @@ export function PublicSafetyMapSection({ onActionTrigger }: PublicSafetyMapSecti
 
   // Center coordinate determination
   const mapCenter: LatLngTuple = useMemo(() => {
-    if (selectedUnit && selectedUnit.latitude && selectedUnit.longitude) {
+    if (selectedUnit && hasUsableCoordinates(selectedUnit.latitude, selectedUnit.longitude)) {
       return [selectedUnit.latitude, selectedUnit.longitude]
     }
-    if (userLat && userLng) {
+    if (hasUsableCoordinates(userLat, userLng)) {
       return [userLat, userLng]
     }
-    if (filteredUnits.length > 0 && filteredUnits[0].latitude && filteredUnits[0].longitude) {
+    if (filteredUnits.length > 0 && hasUsableCoordinates(filteredUnits[0].latitude, filteredUnits[0].longitude)) {
       return [filteredUnits[0].latitude, filteredUnits[0].longitude]
     }
     return [9.082, 8.6753] // Nigeria geographical center
